@@ -6,9 +6,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record CreateSpaceRequest(
-        @NotBlank String name,
-        @NotBlank String location,
-        @NotNull @Min(1) Integer capacity,
-        @NotNull SpaceType type
+        @NotBlank(message = "El nombre es obligatorio") String name,
+        @NotBlank(message = "La ubicacion es obligatoria") String location,
+        @NotNull(message = "La capacidad es obligatoria")
+        @Min(value = 1, message = "La capacidad minima es 1") Integer capacity,
+        @NotNull(message = "El tipo es obligatorio") SpaceType type
 ) {
 }

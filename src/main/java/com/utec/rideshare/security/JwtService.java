@@ -1,94 +1,66 @@
 package com.utec.rideshare.security;
 
-import com.utec.rideshare.user.domain.User;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
     private final String secret;
-    private final long expirationSeconds;
+    private final long accessTokenExpiration;
 
     public JwtService(
-            @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration-seconds}") long expirationSeconds) {
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration-access}") long accessTokenExpiration) {
         this.secret = secret;
-        this.expirationSeconds = expirationSeconds;
+        this.accessTokenExpiration = accessTokenExpiration;
     }
 
-    public String generateToken(User user) {
-        long expiresAt = Instant.now().plusSeconds(expirationSeconds).getEpochSecond();
-        String header = base64Url("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
-        String payload = base64Url("{\"sub\":\"" + user.getUsername() + "\",\"uid\":" + user.getId()
-                + ",\"role\":\"" + user.getRole() + "\",\"exp\":" + expiresAt + "}");
-        return header + "." + payload + "." + sign(header + "." + payload);
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    public Optional<String> extractUsername(String token) {
-        return parsePayload(token).map(payload -> payload.get("sub"));
+    public String generateToken(UserDetails userDetails) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(userDetails.getUsername())
+                .claim("roles", userDetails.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .toList())
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + accessTokenExpiration))
+                .signWith(getSigningKey())
+                .compact();
     }
 
-    public boolean isValid(String token, User user) {
-        String[] parts = token.split("\\.");
-        if (parts.length != 3 || !sign(parts[0] + "." + parts[1]).equals(parts[2])) {
+    public boolean isTokenValid(String token) {
+        try {
+            Jwts.parser()
+                    .verifyWith(getSigningKey())
+                    .build()
+                    .parseSignedClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException exception) {
             return false;
         }
-        return parsePayload(token)
-                .filter(payload -> user.getUsername().equals(payload.get("sub")))
-                .map(payload -> Long.parseLong(payload.get("exp")) > Instant.now().getEpochSecond())
-                .orElse(false);
+    }
+
+    public String extractUsername(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
 
     public long getExpirationSeconds() {
-        return expirationSeconds;
-    }
-
-    private Optional<Map<String, String>> parsePayload(String token) {
-        try {
-            String[] parts = token.split("\\.");
-            if (parts.length != 3) {
-                return Optional.empty();
-            }
-            String json = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-            return Optional.of(parseFlatJson(json));
-        } catch (RuntimeException exception) {
-            return Optional.empty();
-        }
-    }
-
-    private Map<String, String> parseFlatJson(String json) {
-        Map<String, String> values = new LinkedHashMap<>();
-        String body = json.substring(1, json.length() - 1);
-        for (String entry : body.split(",")) {
-            String[] pair = entry.split(":", 2);
-            String key = pair[0].replace("\"", "").trim();
-            String value = pair[1].replace("\"", "").trim();
-            values.put(key, value);
-        }
-        return values;
-    }
-
-    private String base64Url(String value) {
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(value.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private String sign(String value) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            return Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(mac.doFinal(value.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception exception) {
-            throw new IllegalStateException("Could not sign JWT", exception);
-        }
+        return accessTokenExpiration / 1000;
     }
 }

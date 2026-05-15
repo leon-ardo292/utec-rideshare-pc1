@@ -1,9 +1,34 @@
 package com.utec.rideshare.user.dto;
 
-import com.utec.rideshare.user.domain.User;
+public class UserResponse {
+    private Long id;
+    private String username;
+    private String email;
 
-public record UserResponse(Long id, String username, String email) {
-    public static UserResponse from(User user) {
-        return new UserResponse(user.getId(), user.getUsername(), user.getEmail());
+    public UserResponse() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }

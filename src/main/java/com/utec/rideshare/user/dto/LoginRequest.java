@@ -3,7 +3,7 @@ package com.utec.rideshare.user.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-        @NotBlank String username,
-        @NotBlank String password
+        @NotBlank(message = "El username es obligatorio") String username,
+        @NotBlank(message = "El password es obligatorio") String password
 ) {
 }

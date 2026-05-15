@@ -2,6 +2,16 @@
 
 Proyecto Spring Boot para la PC de reservas con arquitectura en 3 capas, DTOs, validaciones, manejo centralizado de excepciones y seguridad JWT.
 
+## Snippets usados
+
+El proyecto sigue los snippets de clase en:
+
+- Bean Validation con mensajes personalizados en los DTOs.
+- `ModelMapperConfig` con `modelMapper.getConfiguration().setAmbiguityIgnored(true)`.
+- Mapeo entidad/DTO con `ModelMapper` en los services.
+- Paginacion con `Pageable`, `@PageableDefault` y `PagedResponseDto<T>`.
+- Seguridad stateless con `UserDetails`, `UserDetailsService`, `DaoAuthenticationProvider`, `JwtAuthorizationFilter` y `jjwt`.
+
 ## Requisitos cubiertos
 
 - `POST /auth/register`: registra usuarios con email `@utec.edu.pe`, password minimo de 8 caracteres y username/email unicos.

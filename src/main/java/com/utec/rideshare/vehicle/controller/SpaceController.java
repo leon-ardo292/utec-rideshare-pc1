@@ -1,12 +1,15 @@
 package com.utec.rideshare.vehicle.controller;
 
+import com.utec.rideshare.common.dto.PagedResponseDto;
 import com.utec.rideshare.vehicle.dto.CreateSpaceRequest;
 import com.utec.rideshare.vehicle.dto.SpaceResponse;
 import com.utec.rideshare.vehicle.service.SpaceService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,11 +32,11 @@ public class SpaceController {
     }
 
     @GetMapping("/spaces")
-    public Page<SpaceResponse> list(
+    public ResponseEntity<PagedResponseDto<SpaceResponse>> list(
             @RequestParam(defaultValue = "all") String type,
             @RequestParam(required = false) Integer minCapacity,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return spaceService.listAvailable(type, minCapacity, PageRequest.of(page, size));
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        Page<SpaceResponse> spacesPage = spaceService.listAvailable(type, minCapacity, pageable);
+        return ResponseEntity.ok(new PagedResponseDto<>(spacesPage));
     }
 }

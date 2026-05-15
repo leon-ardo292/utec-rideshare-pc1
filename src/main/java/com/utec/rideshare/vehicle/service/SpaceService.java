@@ -6,6 +6,7 @@ import com.utec.rideshare.vehicle.domain.SpaceType;
 import com.utec.rideshare.vehicle.dto.CreateSpaceRequest;
 import com.utec.rideshare.vehicle.dto.SpaceResponse;
 import com.utec.rideshare.vehicle.repository.SpaceRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -13,14 +14,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class SpaceService {
     private final SpaceRepository spaceRepository;
+    private final ModelMapper modelMapper;
 
-    public SpaceService(SpaceRepository spaceRepository) {
+    public SpaceService(SpaceRepository spaceRepository, ModelMapper modelMapper) {
         this.spaceRepository = spaceRepository;
+        this.modelMapper = modelMapper;
     }
 
     public SpaceResponse create(CreateSpaceRequest request) {
         Space space = new Space(request.name(), request.location(), request.capacity(), request.type());
-        return SpaceResponse.from(spaceRepository.save(space));
+        return modelMapper.map(spaceRepository.save(space), SpaceResponse.class);
     }
 
     public Page<SpaceResponse> listAvailable(String type, Integer minCapacity, Pageable pageable) {
@@ -36,7 +39,7 @@ public class SpaceService {
         } else {
             spaces = spaceRepository.findByStatus(SpaceStatus.AVAILABLE, pageable);
         }
-        return spaces.map(SpaceResponse::from);
+        return spaces.map(space -> modelMapper.map(space, SpaceResponse.class));
     }
 
     private SpaceType parseType(String type) {
