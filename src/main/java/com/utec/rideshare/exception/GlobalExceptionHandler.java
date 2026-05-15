@@ -29,6 +29,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiError> handleResourceNotFound(ResourceNotFoundException exception) {
+        return build(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
     @ExceptionHandler(BookingOverlapException.class)
     public ResponseEntity<ApiError> handleBookingOverlap(BookingOverlapException exception) {
         return build(HttpStatus.CONFLICT, exception.getMessage());

@@ -20,6 +20,11 @@ El proyecto sigue los snippets de clase en:
 - `GET /spaces`: lista espacios `AVAILABLE` con filtros `type`, `minCapacity`, `page` y `size`.
 - `POST /bookings`: crea una reserva confirmada para el usuario autenticado.
 - `GET /my-bookings`: lista solo las reservas del usuario autenticado.
+- `POST /drivers`, `GET /drivers`: administra perfiles de conductores.
+- `POST /vehicles`, `GET /vehicles`: administra vehiculos de conductores.
+- `POST /coordinates`, `GET /coordinates`: administra puntos de origen/destino.
+- `POST /rides`, `GET /rides`: administra viajes programados.
+- `POST /reviews`, `GET /reviews`: administra reviews de viajes.
 
 ## Estructura
 
@@ -36,6 +41,14 @@ El paquete base es `com.utec.rideshare` y mantiene la organizacion por modulo:
 - `security`
 
 Los requisitos del PDF usan espacios de UTEC; por eso la entidad `Space` esta implementada dentro del modulo `vehicle`, manteniendo la estructura solicitada.
+
+Ademas de `Space`, todos los modulos de rideshare tienen clases reales en sus cinco capas:
+
+- `driver`: `Driver`, DTOs, repository, service y controller.
+- `vehicle`: `Vehicle`, DTOs, repository, service y controller.
+- `coordinate`: `Coordinate`, DTOs, repository, service y controller.
+- `ride`: `Ride`, DTOs, repository, service y controller.
+- `review`: `Review`, DTOs, repository, service y controller.
 
 ## Ejecutar
 
